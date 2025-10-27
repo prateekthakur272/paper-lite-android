@@ -8,8 +8,9 @@ import dev.prateekthakur.paperlite.domain.model.Document
 import dev.prateekthakur.paperlite.domain.repository.DocumentRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import javax.inject.Inject
 
-class DocumentsRepositoryRoomImpl(
+class DocumentsRepositoryRoomImpl @Inject constructor(
     private val documentDao: DocumentDao,
     private val contentBlockDao: ContentBlockDao
 ) : DocumentRepository {

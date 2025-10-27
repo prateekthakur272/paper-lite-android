@@ -1,6 +1,6 @@
 package dev.prateekthakur.paperlite.di
 
-import android.content.Context
+import android.app.Application
 import androidx.room.Room
 import dagger.Module
 import dagger.Provides
@@ -17,7 +17,7 @@ object RoomModule {
 
     @Provides
     @Singleton
-    fun provideDocumentDatabase(context: Context): DocumentDatabase {
+    fun provideDocumentDatabase(context: Application): DocumentDatabase {
         return Room.databaseBuilder(
             context.applicationContext,
             DocumentDatabase::class.java,

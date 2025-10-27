@@ -22,7 +22,7 @@ data class ContentBlockEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "document_id") val documentId: String,
     val type: ContentBlockType,
-    val data: String?,
+    val data: String,
     val createdAt: Long,
     val updatedAt: Long,
 )

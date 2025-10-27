@@ -10,7 +10,7 @@ import dev.prateekthakur.paperlite.data.room.entity.DocumentEntity
 
 @Database(
     entities = [DocumentEntity::class, ContentBlockEntity::class],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
