@@ -1,0 +1,37 @@
+package dev.prateekthakur.paperlite.data.repository
+
+import dev.prateekthakur.paperlite.data.room.dao.ContentBlockDao
+import dev.prateekthakur.paperlite.data.room.dao.DocumentDao
+import dev.prateekthakur.paperlite.data.room.entity.toDomain
+import dev.prateekthakur.paperlite.data.room.entity.toEntity
+import dev.prateekthakur.paperlite.domain.model.Document
+import dev.prateekthakur.paperlite.domain.repository.DocumentRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
+
+class DocumentsRepositoryRoomImpl(
+    private val documentDao: DocumentDao,
+    private val contentBlockDao: ContentBlockDao
+) : DocumentRepository {
+    override fun getDocuments(): Flow<List<Document>> {
+        return documentDao.getDocuments().map { documentsWithContent ->
+            documentsWithContent.map { documentsWithContent -> documentsWithContent.toDomain() }
+        }
+    }
+
+    override suspend fun getDocumentById(documentId: String): Flow<Document?> {
+        return documentDao.getDocumentById(documentId).map { it?.toDomain() }
+    }
+
+    override suspend fun addDocument(document: Document) {
+        return documentDao.insertDocument(document.toEntity())
+    }
+
+    override suspend fun updateDocument(document: Document) {
+        return documentDao.updateDocument(document.toEntity())
+    }
+
+    override suspend fun deleteDocument(documentId: String) {
+        return documentDao.deleteDocument(documentId)
+    }
+}

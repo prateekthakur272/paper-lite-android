@@ -2,6 +2,7 @@ package dev.prateekthakur.paperlite.data.room.entity
 
 import androidx.room.Entity
 import androidx.room.PrimaryKey
+import dev.prateekthakur.paperlite.domain.model.Document
 
 @Entity(tableName = "documents")
 data class DocumentEntity(
@@ -10,3 +11,12 @@ data class DocumentEntity(
     val createdAt: Long,
     val updatedAt: Long
 )
+
+fun Document.toEntity(): DocumentEntity {
+    return DocumentEntity(
+        id = id,
+        title = title,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+    )
+}

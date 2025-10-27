@@ -11,8 +11,8 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ContentBlockDao {
 
-    @Query("SELECT * FROM content_blocks WHERE page_id = :pageId ORDER BY createdAt ASC")
-    fun getBlocks(pageId: String): Flow<List<ContentBlockEntity>>
+    @Query("SELECT * FROM content_blocks WHERE document_id = :documentId ORDER BY createdAt ASC")
+    fun getBlocks(documentId: String): Flow<List<ContentBlockEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertBlock(block: ContentBlockEntity)

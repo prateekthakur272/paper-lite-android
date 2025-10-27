@@ -4,18 +4,22 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import dev.prateekthakur.paperlite.data.room.entity.DocumentEntity
+import dev.prateekthakur.paperlite.data.room.entity.DocumentWithContent
 import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface DocumentDao {
 
+    @Transaction
     @Query("SELECT * FROM documents ORDER BY createdAt ASC")
-    fun getDocuments(): Flow<List<DocumentEntity>>
+    fun getDocuments(): Flow<List<DocumentWithContent>>
 
+    @Transaction
     @Query("SELECT * FROM documents WHERE id = :id")
-    suspend fun getDocumentById(id: String): DocumentEntity?
+    fun getDocumentById(id: String): Flow<DocumentWithContent?>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertDocument(document: DocumentEntity)

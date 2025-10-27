@@ -7,7 +7,7 @@ interface DocumentRepository {
 
     fun getDocuments(): Flow<List<Document>>
 
-    suspend fun getDocumentById(documentId: String): Document?
+    suspend fun getDocumentById(documentId: String): Flow<Document?>
 
     suspend fun addDocument(document: Document)
 
