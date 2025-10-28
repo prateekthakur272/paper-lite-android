@@ -15,7 +15,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -24,6 +25,10 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
@@ -38,13 +43,20 @@ import dev.prateekthakur.paperlite.R
 import dev.prateekthakur.paperlite.domain.model.ContentBlock
 import dev.prateekthakur.paperlite.domain.model.ContentBlockType
 import dev.prateekthakur.paperlite.domain.model.Document
+import dev.prateekthakur.paperlite.presentation.composables.ConfirmationDialog
 import dev.prateekthakur.paperlite.presentation.viewmodel.DocumentEditIntent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DocumentEditorScreen(document: Document, documentAction: (DocumentEditIntent) -> Unit, navHostController: NavHostController) {
+fun DocumentEditorScreen(
+    document: Document,
+    documentAction: (DocumentEditIntent) -> Unit,
+    navHostController: NavHostController
+) {
 
     val listState = rememberLazyListState()
+    var showMenu by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
 
     Scaffold(
         topBar = {
@@ -55,10 +67,20 @@ fun DocumentEditorScreen(document: Document, documentAction: (DocumentEditIntent
                         style = MaterialTheme.typography.titleMedium)
                 }
             }, actions = {
-                Button(onClick = {
-                    documentAction(DocumentEditIntent.Save)
-                }) {
-                    Text("Save")
+                Box {
+                    IconButton({ showMenu = true }) {
+                        Icon(painterResource(R.drawable.menu), contentDescription = null)
+                    }
+                    if (showMenu) {
+                        OptionMenu(
+                            expanded = true,
+                            onDismiss = { showMenu = false },
+                            onDelete = {
+                                showDeleteDialog = true
+                                documentAction(DocumentEditIntent.Delete)
+                            },
+                            onShare = {})
+                    }
                 }
                 Spacer(modifier = Modifier.width(8.dp))
             }, navigationIcon = {
@@ -94,8 +116,8 @@ fun DocumentEditorScreen(document: Document, documentAction: (DocumentEditIntent
                     ContentBlockType.TEXT -> {
                         TextBlock(
                             value = block.data,
-                            onValueChange = {
-                                documentAction(DocumentEditIntent.UpdateBlock(block.copy(data = it)))
+                            onValueChange = { value ->
+                                documentAction(DocumentEditIntent.UpdateBlock(block.copy(data = value)))
                             },
                             onDeleteBlock = {
                                 documentAction(DocumentEditIntent.DeleteBlock(block.id))
@@ -124,14 +146,33 @@ fun DocumentEditorScreen(document: Document, documentAction: (DocumentEditIntent
             }
         }
     }
+
+    if (showDeleteDialog) {
+        ConfirmationDialog(
+            title = "Delete Document?",
+            subtitle = "This will delete \"${document.title}\".",
+            onDismiss = { showDeleteDialog = false },
+            onConfirm = {
+                navHostController.popBackStack()
+            }
+        )
+    }
 }
 
 @Composable
-fun TitleBlock(value: String, onValueChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
+fun TitleBlock(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
     val textStyle = MaterialTheme.typography.headlineMedium
     Box {
         BasicTextField(
-            modifier = modifier, value = value, onValueChange = onValueChange, textStyle = textStyle
+            modifier = modifier,
+            value = value,
+            onValueChange = onValueChange,
+            textStyle = textStyle.copy(color = MaterialTheme.colorScheme.primary)
         )
         if (value.isEmpty()) {
             Text(
@@ -142,7 +183,12 @@ fun TitleBlock(value: String, onValueChange: (String) -> Unit, placeholder: Stri
 }
 
 @Composable
-fun TextBlock(value: String, onValueChange: (String) -> Unit, onDeleteBlock: () -> Unit, modifier: Modifier = Modifier) {
+fun TextBlock(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onDeleteBlock: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     Box(modifier = modifier) {
         BasicTextField(
             modifier = modifier
@@ -161,6 +207,31 @@ fun TextBlock(value: String, onValueChange: (String) -> Unit, onDeleteBlock: () 
             value = value,
             onValueChange = onValueChange,
             textStyle = MaterialTheme.typography.bodyMedium
+        )
+    }
+}
+
+@Composable
+fun OptionMenu(
+    expanded: Boolean,
+    onDismiss: () -> Unit,
+    onDelete: () -> Unit,
+    onShare: () -> Unit,
+) {
+    DropdownMenu(onDismissRequest = onDismiss, expanded = expanded) {
+        DropdownMenuItem(
+            text = { Text("Delete") },
+            onClick = {
+                onDelete()
+                onDismiss()
+            }
+        )
+        DropdownMenuItem(
+            text = { Text("Share") },
+            onClick = {
+                onShare()
+                onDismiss()
+            }
         )
     }
 }

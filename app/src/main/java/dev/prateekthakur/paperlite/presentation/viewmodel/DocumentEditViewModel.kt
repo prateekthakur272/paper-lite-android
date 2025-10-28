@@ -31,6 +31,7 @@ class DocumentEditViewModel @Inject constructor(private val documentRepository: 
             is DocumentEditIntent.DeleteBlock -> deleteBlock(intent.blockId)
             is DocumentEditIntent.UpdateTitle -> updateTitle(intent.title)
             is DocumentEditIntent.OpenDocument -> openDocument(intent.id)
+            DocumentEditIntent.Delete -> delete()
             DocumentEditIntent.Save -> save()
             DocumentEditIntent.Draft -> {}
         }
@@ -86,6 +87,12 @@ class DocumentEditViewModel @Inject constructor(private val documentRepository: 
             state.value.blocks.forEach {
                 documentRepository.createBlock(state.value.id, it)
             }
+        }
+    }
+
+    private fun delete(){
+        viewModelScope.launch {
+            documentRepository.deleteDocument(state.value.id)
         }
     }
 }

@@ -5,6 +5,7 @@ import dev.prateekthakur.paperlite.domain.model.ContentBlock
 sealed class DocumentEditIntent {
     data object Draft: DocumentEditIntent()
     data object Save: DocumentEditIntent()
+    data object Delete: DocumentEditIntent()
     data class OpenDocument(val id: String): DocumentEditIntent()
     data class CreateBlock(val index: Int, val block: ContentBlock): DocumentEditIntent()
     data class UpdateBlock(val block: ContentBlock): DocumentEditIntent()
