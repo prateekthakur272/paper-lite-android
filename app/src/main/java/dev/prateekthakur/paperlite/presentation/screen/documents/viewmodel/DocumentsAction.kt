@@ -1,4 +1,4 @@
-package dev.prateekthakur.paperlite.presentation.viewmodel
+package dev.prateekthakur.paperlite.presentation.screen.documents.viewmodel
 
 sealed class DocumentsAction {
     data object Load: DocumentsAction()

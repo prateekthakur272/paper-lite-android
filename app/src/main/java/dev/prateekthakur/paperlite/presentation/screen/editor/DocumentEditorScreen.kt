@@ -1,4 +1,4 @@
-package dev.prateekthakur.paperlite.presentation.screen
+package dev.prateekthakur.paperlite.presentation.screen.editor
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
@@ -44,7 +44,7 @@ import dev.prateekthakur.paperlite.domain.model.ContentBlock
 import dev.prateekthakur.paperlite.domain.model.ContentBlockType
 import dev.prateekthakur.paperlite.domain.model.Document
 import dev.prateekthakur.paperlite.presentation.composables.ConfirmationDialog
-import dev.prateekthakur.paperlite.presentation.viewmodel.DocumentEditIntent
+import dev.prateekthakur.paperlite.presentation.screen.editor.viewmodel.DocumentEditIntent
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -1,4 +1,4 @@
-package dev.prateekthakur.paperlite.presentation.viewmodel
+package dev.prateekthakur.paperlite.presentation.screen.editor.viewmodel
 
 import dev.prateekthakur.paperlite.domain.model.ContentBlock
 

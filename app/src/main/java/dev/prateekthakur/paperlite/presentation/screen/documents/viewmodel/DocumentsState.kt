@@ -1,4 +1,4 @@
-package dev.prateekthakur.paperlite.presentation.viewmodel
+package dev.prateekthakur.paperlite.presentation.screen.documents.viewmodel
 
 import dev.prateekthakur.paperlite.domain.model.Document
 

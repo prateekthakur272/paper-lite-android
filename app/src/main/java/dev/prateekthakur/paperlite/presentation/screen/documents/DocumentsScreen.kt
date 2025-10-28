@@ -1,4 +1,4 @@
-package dev.prateekthakur.paperlite.presentation.screen
+package dev.prateekthakur.paperlite.presentation.screen.documents
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
@@ -23,8 +23,8 @@ import dev.prateekthakur.paperlite.domain.model.ContentBlockType
 import dev.prateekthakur.paperlite.domain.model.Document
 import dev.prateekthakur.paperlite.presentation.composables.AnimationView
 import dev.prateekthakur.paperlite.presentation.composables.ConfirmationDialog
-import dev.prateekthakur.paperlite.presentation.viewmodel.DocumentsAction
-import dev.prateekthakur.paperlite.presentation.viewmodel.DocumentsState
+import dev.prateekthakur.paperlite.presentation.screen.documents.viewmodel.DocumentsAction
+import dev.prateekthakur.paperlite.presentation.screen.documents.viewmodel.DocumentsState
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

@@ -9,11 +9,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import dev.prateekthakur.paperlite.presentation.screen.DocumentEditorScreen
-import dev.prateekthakur.paperlite.presentation.screen.DocumentsScreen
-import dev.prateekthakur.paperlite.presentation.viewmodel.DocumentEditIntent
-import dev.prateekthakur.paperlite.presentation.viewmodel.DocumentEditViewModel
-import dev.prateekthakur.paperlite.presentation.viewmodel.DocumentsViewModel
+import dev.prateekthakur.paperlite.presentation.screen.editor.DocumentEditorScreen
+import dev.prateekthakur.paperlite.presentation.screen.documents.DocumentsScreen
+import dev.prateekthakur.paperlite.presentation.screen.editor.viewmodel.DocumentEditIntent
+import dev.prateekthakur.paperlite.presentation.screen.editor.viewmodel.DocumentEditViewModel
+import dev.prateekthakur.paperlite.presentation.screen.documents.viewmodel.DocumentsViewModel
 
 @Composable
 fun AppNavHost(start: String, navHostController: NavHostController = rememberNavController()) {

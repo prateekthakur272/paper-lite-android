@@ -1,4 +1,4 @@
-package dev.prateekthakur.paperlite.presentation.viewmodel
+package dev.prateekthakur.paperlite.presentation.screen.editor.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -24,7 +24,7 @@ class DocumentEditViewModel @Inject constructor(private val documentRepository: 
     val state = _state.asStateFlow()
 
     operator fun invoke(intent: DocumentEditIntent) {
-        Timber.d("Intent: $intent")
+        Timber.Forest.d("Intent: $intent")
         when (intent) {
             is DocumentEditIntent.CreateBlock -> createBlock(intent.index, intent.block)
             is DocumentEditIntent.UpdateBlock -> updateBlock(intent.block)

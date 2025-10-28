@@ -1,9 +1,10 @@
-package dev.prateekthakur.paperlite.presentation.viewmodel
+package dev.prateekthakur.paperlite.presentation.screen.documents.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.prateekthakur.paperlite.domain.repository.DocumentRepository
+import dev.prateekthakur.paperlite.presentation.screen.documents.viewmodel.DocumentsState
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -17,7 +18,7 @@ class DocumentsViewModel @Inject constructor(private val documentRepository: Doc
     val state = _state.asStateFlow()
 
     operator fun invoke(action: DocumentsAction) {
-        Timber.d(action.toString())
+        Timber.Forest.d(action.toString())
         when (action) {
             DocumentsAction.Load -> loadDocuments()
             is DocumentsAction.ToggleSelection -> toggleSelection(action.id)
