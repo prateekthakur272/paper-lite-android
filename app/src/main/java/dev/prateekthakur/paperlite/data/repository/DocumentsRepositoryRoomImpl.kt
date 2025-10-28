@@ -4,6 +4,7 @@ import dev.prateekthakur.paperlite.data.room.dao.ContentBlockDao
 import dev.prateekthakur.paperlite.data.room.dao.DocumentDao
 import dev.prateekthakur.paperlite.data.room.entity.toDomain
 import dev.prateekthakur.paperlite.data.room.entity.toEntity
+import dev.prateekthakur.paperlite.domain.model.ContentBlock
 import dev.prateekthakur.paperlite.domain.model.Document
 import dev.prateekthakur.paperlite.domain.repository.DocumentRepository
 import kotlinx.coroutines.flow.Flow
@@ -34,5 +35,20 @@ class DocumentsRepositoryRoomImpl @Inject constructor(
 
     override suspend fun deleteDocument(documentId: String) {
         return documentDao.deleteDocument(documentId)
+    }
+
+    override suspend fun createBlock(
+        documentId: String,
+        block: ContentBlock
+    ) {
+        contentBlockDao.insertBlock(block.toEntity(documentId))
+    }
+
+    override suspend fun deleteBlock(blockId: String) {
+        contentBlockDao.deleteBlock(blockId)
+    }
+
+    override suspend fun updateBlock(documentId: String, block: ContentBlock) {
+        contentBlockDao.updateBlock(block.toEntity(documentId))
     }
 }

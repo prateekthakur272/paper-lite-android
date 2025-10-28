@@ -36,7 +36,7 @@ fun AppNavHost(start: String, navHostController: NavHostController = rememberNav
                 }
             }
 
-            DocumentEditorScreen(document = document.document, documentEditViewModel::invoke)
+            DocumentEditorScreen(document = document, documentEditViewModel::invoke, navHostController)
         }
     }
 }

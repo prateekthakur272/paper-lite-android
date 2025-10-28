@@ -4,18 +4,22 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.prateekthakur.paperlite.domain.model.ContentBlock
+import dev.prateekthakur.paperlite.domain.model.Document
 import dev.prateekthakur.paperlite.domain.repository.DocumentRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
-class DocumentEditViewModel @Inject constructor(private val documentRepository: DocumentRepository) : ViewModel() {
+class DocumentEditViewModel @Inject constructor(private val documentRepository: DocumentRepository) :
+    ViewModel() {
 
-    private val _state = MutableStateFlow(DocumentEditState())
+    private val _state = MutableStateFlow(Document())
     val state = _state.asStateFlow()
 
     operator fun invoke(intent: DocumentEditIntent) {
@@ -31,59 +35,41 @@ class DocumentEditViewModel @Inject constructor(private val documentRepository: 
         }
     }
 
-    private fun openDocument(id: String){
+    private fun openDocument(id: String) {
         viewModelScope.launch {
-            documentRepository.getDocumentById(id).collect { document ->
-                if(document!= null){
-                    _state.update {
-                        it.copy(document = document)
-                    }
-                }
-            }
+            val document = documentRepository.getDocumentById(id).filterNotNull().first()
+            _state.value = document
         }
     }
 
-    private fun updateTitle(title: String){
-        _state.update { oldState ->
-            val document = oldState.document.copy(title = title)
-            oldState.copy(document = document)
-        }
+    private fun updateTitle(title: String) {
+        _state.update { it.copy(title = title) }
     }
 
     private fun createBlock(index: Int, block: ContentBlock) {
-        _state.update { oldState ->
-            val updatedDocument = oldState.document.copy(
-                blocks = oldState.document.blocks.toMutableList().apply {
-                    add(index, block)
-                }
-            )
-            oldState.copy(document = updatedDocument)
-        }
+        _state.update { it.copy(blocks = it.blocks + block) }
     }
 
     private fun updateBlock(block: ContentBlock) {
-        _state.update { oldState ->
-            val updatedDocument = oldState.document.copy(
-                blocks = oldState.document.blocks.map { existing ->
-                    if (existing.id == block.id) block else existing
-                }
-            )
-            oldState.copy(document = updatedDocument)
+        _state.update { old ->
+            old.copy(blocks = old.blocks.map {
+                if (block.id == it.id) block else it
+            })
         }
     }
 
     private fun deleteBlock(blockId: String) {
-        _state.update { oldState ->
-            val updatedDocument = oldState.document.copy(
-                blocks = oldState.document.blocks.filterNot { it.id == blockId }
-            )
-            oldState.copy(document = updatedDocument)
+        _state.update {
+            it.copy(blocks = it.blocks.filter { block-> block.id != blockId })
         }
     }
 
-    private fun save(){
+    private fun save() {
         viewModelScope.launch {
-            documentRepository.addDocument(_state.value.document)
+            documentRepository.addDocument(_state.value)
+            state.value.blocks.forEach {
+                documentRepository.createBlock(state.value.id, it)
+            }
         }
     }
 }
