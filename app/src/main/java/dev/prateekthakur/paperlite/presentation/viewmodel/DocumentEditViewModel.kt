@@ -6,10 +6,11 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.prateekthakur.paperlite.domain.model.ContentBlock
 import dev.prateekthakur.paperlite.domain.model.Document
 import dev.prateekthakur.paperlite.domain.repository.DocumentRepository
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
@@ -35,19 +36,32 @@ class DocumentEditViewModel @Inject constructor(private val documentRepository: 
         }
     }
 
+    private var autoSaveJob: Job? = null
+
+    private fun scheduleSave() {
+        autoSaveJob?.cancel()
+        autoSaveJob = viewModelScope.launch {
+            delay(300)
+            save()
+        }
+    }
+
     private fun openDocument(id: String) {
         viewModelScope.launch {
-            val document = documentRepository.getDocumentById(id).filterNotNull().first()
-            _state.value = document
+            documentRepository.getDocumentById(id).filterNotNull().collect {
+                _state.value = it
+            }
         }
     }
 
     private fun updateTitle(title: String) {
         _state.update { it.copy(title = title) }
+        scheduleSave()
     }
 
     private fun createBlock(index: Int, block: ContentBlock) {
         _state.update { it.copy(blocks = it.blocks + block) }
+        scheduleSave()
     }
 
     private fun updateBlock(block: ContentBlock) {
@@ -56,12 +70,14 @@ class DocumentEditViewModel @Inject constructor(private val documentRepository: 
                 if (block.id == it.id) block else it
             })
         }
+        scheduleSave()
     }
 
     private fun deleteBlock(blockId: String) {
         _state.update {
             it.copy(blocks = it.blocks.filter { block-> block.id != blockId })
         }
+        scheduleSave()
     }
 
     private fun save() {
