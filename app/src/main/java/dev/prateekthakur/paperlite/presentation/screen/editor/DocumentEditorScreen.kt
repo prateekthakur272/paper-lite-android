@@ -1,12 +1,9 @@
 package dev.prateekthakur.paperlite.presentation.screen.editor
 
 import android.text.format.DateFormat
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -14,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +33,7 @@ import dev.prateekthakur.paperlite.domain.model.ContentBlock
 import dev.prateekthakur.paperlite.domain.model.ContentBlockType
 import dev.prateekthakur.paperlite.domain.model.Document
 import dev.prateekthakur.paperlite.presentation.composables.ConfirmationDialog
+import dev.prateekthakur.paperlite.presentation.screen.editor.composables.BottomToolBar
 import dev.prateekthakur.paperlite.presentation.screen.editor.composables.OptionMenu
 import dev.prateekthakur.paperlite.presentation.screen.editor.composables.TextBlock
 import dev.prateekthakur.paperlite.presentation.screen.editor.composables.TitleBlock
@@ -54,39 +53,57 @@ fun DocumentEditorScreen(
 
     Scaffold(
         topBar = {
-            TopAppBar(title = {
-                Column {
-                    Text("Editing", style = MaterialTheme.typography.labelSmall)
-                    Text(document.title.takeIf { it.isNotEmpty() } ?: "Untitled Document",
-                        style = MaterialTheme.typography.titleMedium)
-                }
-            }, actions = {
-                Box {
-                    IconButton({ showMenu = true }) {
-                        Icon(painterResource(R.drawable.menu), contentDescription = null)
+            Column {
+                TopAppBar(title = {
+                    Column {
+                        Text("Editing", style = MaterialTheme.typography.labelSmall)
+                        Text(document.title.takeIf { it.isNotEmpty() } ?: "Untitled Document",
+                            style = MaterialTheme.typography.titleMedium)
                     }
-                    if (showMenu) {
-                        OptionMenu(
-                            expanded = true,
-                            onDismiss = { showMenu = false },
-                            onDelete = {
-                                showDeleteDialog = true
-                                documentAction(DocumentEditIntent.Delete)
-                            },
-                            onShare = {})
+                }, actions = {
+                    Box {
+                        IconButton({ showMenu = true }) {
+                            Icon(painterResource(R.drawable.menu), contentDescription = null)
+                        }
+                        if (showMenu) {
+                            OptionMenu(
+                                expanded = true,
+                                onDismiss = { showMenu = false },
+                                onDelete = {
+                                    showDeleteDialog = true
+                                    documentAction(DocumentEditIntent.Delete)
+                                },
+                                onShare = {})
+                        }
                     }
-                }
-                Spacer(modifier = Modifier.width(8.dp))
-            }, navigationIcon = {
-                IconButton(onClick = {
-                    if (navHostController.previousBackStackEntry != null) {
-                        navHostController.popBackStack()
+                    Spacer(modifier = Modifier.width(8.dp))
+                }, navigationIcon = {
+                    IconButton(onClick = {
+                        if (navHostController.previousBackStackEntry != null) {
+                            navHostController.popBackStack()
+                        }
+                    }) {
+                        Icon(painterResource(R.drawable.back), contentDescription = null)
                     }
-                }) {
-                    Icon(painterResource(R.drawable.back), contentDescription = null)
-                }
-            })
-        }, containerColor = MaterialTheme.colorScheme.surface
+                })
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+            }
+        },
+        bottomBar = {
+            Column {
+                HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant)
+                BottomToolBar(textClicked = {
+                    documentAction(
+                        DocumentEditIntent.CreateBlock(
+                            document.blocks.size, ContentBlock(
+                                ContentBlockType.TEXT, ""
+                            )
+                        )
+                    )
+                }, imageClicked = {})
+            }
+        },
+        containerColor = MaterialTheme.colorScheme.surface
     ) { safePadding ->
         LazyColumn(
             state = listState, modifier = Modifier
@@ -119,23 +136,6 @@ fun DocumentEditorScreen(
                     }
 
                     ContentBlockType.IMAGE -> {}
-                }
-            }
-            item {
-                Row(
-                    horizontalArrangement = Arrangement.Center, modifier = Modifier.fillMaxSize()
-                ) {
-                    IconButton(onClick = {
-                        documentAction(
-                            DocumentEditIntent.CreateBlock(
-                                document.blocks.size, ContentBlock(
-                                    ContentBlockType.TEXT, ""
-                                )
-                            )
-                        )
-                    }) {
-                        Icon(painterResource(R.drawable.add), contentDescription = null)
-                    }
                 }
             }
         }
