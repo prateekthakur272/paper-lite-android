@@ -4,20 +4,26 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.prateekthakur.paperlite.domain.model.ContentBlock
+import dev.prateekthakur.paperlite.domain.model.ContentBlockType
 import dev.prateekthakur.paperlite.domain.model.Document
 import dev.prateekthakur.paperlite.domain.repository.DocumentRepository
+import dev.prateekthakur.paperlite.domain.repository.FileRepository
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import timber.log.Timber
 import javax.inject.Inject
 
 @HiltViewModel
-class DocumentEditViewModel @Inject constructor(private val documentRepository: DocumentRepository) :
+class DocumentEditViewModel @Inject constructor(
+    private val documentRepository: DocumentRepository,
+    private val fileRepository: FileRepository
+) :
     ViewModel() {
 
     private val _state = MutableStateFlow(Document())
@@ -31,9 +37,10 @@ class DocumentEditViewModel @Inject constructor(private val documentRepository: 
             is DocumentEditIntent.DeleteBlock -> deleteBlock(intent.blockId)
             is DocumentEditIntent.UpdateTitle -> updateTitle(intent.title)
             is DocumentEditIntent.OpenDocument -> openDocument(intent.id)
+            is DocumentEditIntent.CreateImageBlock -> createImageBlock(intent.imagePath)
+            is DocumentEditIntent.DeleteImageBlock -> deleteImageBlock(intent.blockId)
             DocumentEditIntent.Delete -> delete()
             DocumentEditIntent.Save -> save()
-            DocumentEditIntent.Draft -> {}
         }
     }
 
@@ -49,9 +56,7 @@ class DocumentEditViewModel @Inject constructor(private val documentRepository: 
 
     private fun openDocument(id: String) {
         viewModelScope.launch {
-            documentRepository.getDocumentById(id).filterNotNull().collect {
-                _state.value = it
-            }
+            _state.value = documentRepository.getDocumentById(id).filterNotNull().first()
         }
     }
 
@@ -76,7 +81,7 @@ class DocumentEditViewModel @Inject constructor(private val documentRepository: 
 
     private fun deleteBlock(blockId: String) {
         _state.update {
-            it.copy(blocks = it.blocks.filter { block-> block.id != blockId })
+            it.copy(blocks = it.blocks.filter { block -> block.id != blockId })
         }
         scheduleSave()
     }
@@ -90,9 +95,29 @@ class DocumentEditViewModel @Inject constructor(private val documentRepository: 
         }
     }
 
-    private fun delete(){
+    private fun delete() {
         viewModelScope.launch {
             documentRepository.deleteDocument(state.value.id)
+        }
+    }
+
+    private fun createImageBlock(imagePath: String) {
+        viewModelScope.launch {
+            val imageFile = fileRepository.saveFile(imagePath)
+            if (imageFile != null) {
+                val block = ContentBlock(ContentBlockType.IMAGE, imageFile)
+                createBlock(0, block)
+            }
+        }
+    }
+
+    private fun deleteImageBlock(blockId: String) {
+        viewModelScope.launch {
+            val block = state.value.blocks.firstOrNull { it.id == blockId }
+            if(block != null) {
+                fileRepository.deleteFile(block.data)
+                deleteBlock(blockId)
+            }
         }
     }
 }

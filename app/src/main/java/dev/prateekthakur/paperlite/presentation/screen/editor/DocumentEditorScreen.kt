@@ -1,6 +1,8 @@
 package dev.prateekthakur.paperlite.presentation.screen.editor
 
 import android.text.format.DateFormat
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -34,10 +36,12 @@ import dev.prateekthakur.paperlite.domain.model.ContentBlockType
 import dev.prateekthakur.paperlite.domain.model.Document
 import dev.prateekthakur.paperlite.presentation.composables.ConfirmationDialog
 import dev.prateekthakur.paperlite.presentation.screen.editor.composables.BottomToolBar
+import dev.prateekthakur.paperlite.presentation.screen.editor.composables.ImageBlock
 import dev.prateekthakur.paperlite.presentation.screen.editor.composables.OptionMenu
 import dev.prateekthakur.paperlite.presentation.screen.editor.composables.TextBlock
 import dev.prateekthakur.paperlite.presentation.screen.editor.composables.TitleBlock
 import dev.prateekthakur.paperlite.presentation.screen.editor.viewmodel.DocumentEditIntent
+import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -50,6 +54,14 @@ fun DocumentEditorScreen(
     val listState = rememberLazyListState()
     var showMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+
+    val filePicker =
+        rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+            Timber.d(uri.toString())
+            documentAction(
+                DocumentEditIntent.CreateImageBlock(uri.toString())
+            )
+        }
 
     Scaffold(
         topBar = {
@@ -100,7 +112,9 @@ fun DocumentEditorScreen(
                             )
                         )
                     )
-                }, imageClicked = {})
+                }, imageClicked = {
+                    filePicker.launch("image/*")
+                })
             }
         },
         containerColor = MaterialTheme.colorScheme.surface
@@ -135,7 +149,11 @@ fun DocumentEditorScreen(
                             })
                     }
 
-                    ContentBlockType.IMAGE -> {}
+                    ContentBlockType.IMAGE -> {
+                        ImageBlock(block.data, onDelete = {
+                            documentAction(DocumentEditIntent.DeleteImageBlock(block.id))
+                        })
+                    }
                 }
             }
         }

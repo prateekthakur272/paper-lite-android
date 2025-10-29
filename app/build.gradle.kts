@@ -73,6 +73,8 @@ dependencies {
     implementation(libs.androidx.ui.text.google.fonts)
     implementation(libs.lottie.compose)
 
+    implementation(libs.coil.compose)
+
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)
