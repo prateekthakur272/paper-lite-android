@@ -9,6 +9,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.toRoute
 import dev.prateekthakur.paperlite.presentation.screen.editor.DocumentEditorScreen
 import dev.prateekthakur.paperlite.presentation.screen.documents.DocumentsScreen
 import dev.prateekthakur.paperlite.presentation.screen.editor.viewmodel.DocumentEditIntent
@@ -16,23 +17,24 @@ import dev.prateekthakur.paperlite.presentation.screen.editor.viewmodel.Document
 import dev.prateekthakur.paperlite.presentation.screen.documents.viewmodel.DocumentsViewModel
 
 @Composable
-fun AppNavHost(start: String, navHostController: NavHostController = rememberNavController()) {
+fun AppNavHost(start: AppRoute = AppRoute.Home, navHostController: NavHostController = rememberNavController()) {
+
     NavHost(navController = navHostController, startDestination = start) {
 
-        composable("/") {
+        composable<AppRoute.Home> {
             val documentsViewModel: DocumentsViewModel = hiltViewModel()
             val documentsState by documentsViewModel.state.collectAsStateWithLifecycle()
             DocumentsScreen(documentsState, documentsViewModel::invoke, navHostController)
         }
 
-        composable("/document?id={id}") {
+        composable<AppRoute.Document> {
             val documentEditViewModel: DocumentEditViewModel = hiltViewModel()
             val document by documentEditViewModel.state.collectAsStateWithLifecycle()
+            val route = it.toRoute<AppRoute.Document>()
 
             LaunchedEffect(Unit) {
-                val id = it.arguments?.getString("id")
-                if(id != null){
-                    documentEditViewModel.invoke(DocumentEditIntent.OpenDocument(id))
+                if(route.id != null){
+                    documentEditViewModel.invoke(DocumentEditIntent.OpenDocument(route.id))
                 }
             }
 

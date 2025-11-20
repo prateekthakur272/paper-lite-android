@@ -13,6 +13,7 @@ import androidx.navigation.NavHostController
 import dev.prateekthakur.paperlite.R
 import dev.prateekthakur.paperlite.presentation.composables.AnimationView
 import dev.prateekthakur.paperlite.presentation.composables.ConfirmationDialog
+import dev.prateekthakur.paperlite.presentation.navigation.AppRoute
 import dev.prateekthakur.paperlite.presentation.screen.documents.composables.DocumentGridView
 import dev.prateekthakur.paperlite.presentation.screen.documents.composables.NoDocumentsMessage
 import dev.prateekthakur.paperlite.presentation.screen.documents.viewmodel.DocumentsAction
@@ -58,7 +59,7 @@ fun DocumentsScreen(
         floatingActionButton = {
             if (selections.isEmpty()) {
                 FloatingActionButton(onClick = {
-                    navHostController.navigate("/document")
+                    navHostController.navigate(AppRoute.Document())
                 }) {
                     Icon(painterResource(R.drawable.create), contentDescription = null)
                 }
@@ -93,7 +94,7 @@ fun DocumentsScreen(
                         document = doc,
                         onClick = {
                             if (selections.isEmpty()) {
-                                navHostController.navigate("/document?id=${doc.id}")
+                                navHostController.navigate(AppRoute.Document(doc.id))
                             } else {
                                 documentsAction(DocumentsAction.ToggleSelection(doc.id))
                             }
