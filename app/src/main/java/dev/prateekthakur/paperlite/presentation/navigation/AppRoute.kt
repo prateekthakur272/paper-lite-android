@@ -5,7 +5,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 sealed class AppRoute {
     @Serializable
-    data object Home: AppRoute()
+    data object Home : AppRoute()
     @Serializable
-    data class Document(val id: String? = null): AppRoute()
+    data object Reminders : AppRoute()
+    @Serializable
+    data object Settings : AppRoute()
+    @Serializable
+    data class Document(val id: String? = null) : AppRoute()
 }

@@ -1,7 +1,7 @@
 [versions]
-agp = "8.11.2"
+agp = "9.5.3"
 coilCompose = "2.7.0"
-hiltAndroid = "2.57.2"
+hiltAndroid = "2.61"
 hiltNavigationCompose = "1.3.0"
 kotlin = "2.2.21"
 coreKtx = "1.17.0"
@@ -11,7 +11,7 @@ espressoCore = "3.7.0"
 lifecycleRuntimeKtx = "2.10.0"
 activityCompose = "1.12.0"
 composeBom = "2025.11.01"
-kspVersion = "2.2.10-2.0.2"
+kspVersion = "2.3.16"
 lottieCompose = "6.7.1"
 navigationCompose = "2.9.6"
 room = "2.8.4"
@@ -48,7 +48,6 @@ timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
-kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "kspVersion" }

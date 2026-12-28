@@ -1,7 +1,9 @@
 package dev.prateekthakur.paperlite.data.repository
 
+import androidx.room.withTransaction
 import dev.prateekthakur.paperlite.data.room.dao.ContentBlockDao
 import dev.prateekthakur.paperlite.data.room.dao.DocumentDao
+import dev.prateekthakur.paperlite.data.room.database.DocumentDatabase
 import dev.prateekthakur.paperlite.data.room.entity.toDomain
 import dev.prateekthakur.paperlite.data.room.entity.toEntity
 import dev.prateekthakur.paperlite.domain.model.ContentBlock
@@ -12,13 +14,12 @@ import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 
 class DocumentsRepositoryRoomImpl @Inject constructor(
+    private val database: DocumentDatabase,
     private val documentDao: DocumentDao,
     private val contentBlockDao: ContentBlockDao
 ) : DocumentRepository {
     override fun getDocuments(): Flow<List<Document>> {
-        return documentDao.getDocuments().map { documentsWithContent ->
-            documentsWithContent.map { documentsWithContent -> documentsWithContent.toDomain() }
-        }
+        return documentDao.getDocuments().map { list -> list.map { it.toDomain() } }
     }
 
     override suspend fun getDocumentById(documentId: String): Flow<Document?> {
@@ -26,15 +27,40 @@ class DocumentsRepositoryRoomImpl @Inject constructor(
     }
 
     override suspend fun addDocument(document: Document) {
-        return documentDao.insertDocument(document.toEntity())
+        documentDao.insertDocument(document.toEntity())
+    }
+
+    override suspend fun saveDocumentWithBlocks(document: Document) {
+        database.withTransaction {
+            val now = System.currentTimeMillis()
+            val updatedDoc = document.copy(updatedAt = now)
+            documentDao.insertDocument(updatedDoc.toEntity())
+
+            val blockEntities = updatedDoc.blocks.mapIndexed { index, block ->
+                block.toEntity(documentId = updatedDoc.id, orderIndex = index)
+            }
+            if (blockEntities.isEmpty()) {
+                contentBlockDao.deleteBlocksForDocument(updatedDoc.id)
+            } else {
+                contentBlockDao.deleteRemovedBlocks(
+                    documentId = updatedDoc.id,
+                    keepIds = blockEntities.map { it.id }
+                )
+                contentBlockDao.insertBlocks(blockEntities)
+            }
+        }
     }
 
     override suspend fun updateDocument(document: Document) {
-        return documentDao.updateDocument(document.toEntity())
+        documentDao.updateDocument(document.toEntity())
+    }
+
+    override suspend fun setPinned(documentId: String, pinned: Boolean) {
+        documentDao.setPinned(documentId, pinned, System.currentTimeMillis())
     }
 
     override suspend fun deleteDocument(documentId: String) {
-        return documentDao.deleteDocument(documentId)
+        documentDao.deleteDocument(documentId)
     }
 
     override suspend fun createBlock(

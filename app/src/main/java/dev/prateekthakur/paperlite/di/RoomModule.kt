@@ -8,6 +8,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import dev.prateekthakur.paperlite.data.room.dao.ContentBlockDao
 import dev.prateekthakur.paperlite.data.room.dao.DocumentDao
+import dev.prateekthakur.paperlite.data.room.dao.ReminderDao
 import dev.prateekthakur.paperlite.data.room.database.DocumentDatabase
 import javax.inject.Singleton
 
@@ -22,7 +23,15 @@ object RoomModule {
             context.applicationContext,
             DocumentDatabase::class.java,
             "document_database"
-        ).fallbackToDestructiveMigration(false).build()
+        )
+            .addMigrations(
+                DocumentDatabase.MIGRATION_2_3,
+                DocumentDatabase.MIGRATION_3_4,
+                DocumentDatabase.MIGRATION_4_5,
+                DocumentDatabase.MIGRATION_5_6
+            )
+            .fallbackToDestructiveMigration(false)
+            .build()
     }
 
     @Provides
@@ -32,4 +41,8 @@ object RoomModule {
     @Provides
     @Singleton
     fun provideContentBlockDao(database: DocumentDatabase): ContentBlockDao = database.contentBlockDao()
+
+    @Provides
+    @Singleton
+    fun provideReminderDao(database: DocumentDatabase): ReminderDao = database.reminderDao()
 }

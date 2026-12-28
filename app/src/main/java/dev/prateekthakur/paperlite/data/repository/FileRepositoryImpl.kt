@@ -2,6 +2,7 @@ package dev.prateekthakur.paperlite.data.repository
 
 import android.content.Context
 import android.net.Uri
+import android.webkit.MimeTypeMap
 import androidx.core.net.toUri
 import dev.prateekthakur.paperlite.domain.repository.FileRepository
 import timber.log.Timber
@@ -21,7 +22,7 @@ class FileRepositoryImpl @Inject constructor(
         return try {
             val uri = filePath.toUri()
             val targetDir = context.filesDir
-            val extension = File(filePath).extension.ifEmpty { "tmp" }
+            val extension = resolveExtension(uri, filePath)
             val newFileName = "${UUID.randomUUID()}.$extension"
             val destFile = File(targetDir, newFileName)
 
@@ -75,6 +76,15 @@ class FileRepositoryImpl @Inject constructor(
             Timber.e(e, "❌ FileRepositoryImpl: Failed to save content URI $uri")
             null
         }
+    }
+
+    private fun resolveExtension(uri: Uri, rawPath: String): String {
+        if (uri.scheme == "content") {
+            val mimeType = context.contentResolver.getType(uri)
+            val fromMime = mimeType?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }
+            if (!fromMime.isNullOrBlank()) return fromMime
+        }
+        return File(rawPath).extension.ifEmpty { "jpg" }
     }
 
     private fun copyLocalFile(sourcePath: String, destFile: File): String? {

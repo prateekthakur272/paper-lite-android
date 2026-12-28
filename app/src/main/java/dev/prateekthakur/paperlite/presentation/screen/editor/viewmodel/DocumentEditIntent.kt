@@ -1,15 +1,43 @@
 package dev.prateekthakur.paperlite.presentation.screen.editor.viewmodel
 
-import dev.prateekthakur.paperlite.domain.model.ContentBlock
+import androidx.compose.ui.text.input.TextFieldValue
+import dev.prateekthakur.paperlite.domain.markdown.RichBlockType
 
-sealed class DocumentEditIntent {
-    data object Save: DocumentEditIntent()
-    data object Delete: DocumentEditIntent()
-    data class OpenDocument(val id: String): DocumentEditIntent()
-    data class CreateBlock(val index: Int, val block: ContentBlock): DocumentEditIntent()
-    data class UpdateBlock(val block: ContentBlock): DocumentEditIntent()
-    data class DeleteBlock(val blockId: String): DocumentEditIntent()
-    data class UpdateTitle(val title: String): DocumentEditIntent()
-    data class CreateImageBlock(val imagePath: String): DocumentEditIntent()
-    data class DeleteImageBlock(val blockId: String): DocumentEditIntent()
+sealed interface DocumentEditIntent {
+    data class OpenDocument(val id: String) : DocumentEditIntent
+    data class UpdateTitle(val title: String) : DocumentEditIntent
+    data class FocusBlock(val blockId: String) : DocumentEditIntent
+    data class UpdateTextValue(val blockId: String, val value: TextFieldValue) : DocumentEditIntent
+    data class ToggleFormatMark(val bit: Int) : DocumentEditIntent
+    data object ClearFormatMarks : DocumentEditIntent
+    data class SetBlockType(val type: RichBlockType) : DocumentEditIntent
+    data class ToggleTodoChecked(val blockId: String) : DocumentEditIntent
+    data class IndentBlock(val delta: Int) : DocumentEditIntent
+    data class SplitBlockOnEnter(val blockId: String) : DocumentEditIntent
+    data class MergeOrDeleteOnBackspace(val blockId: String) : DocumentEditIntent
+    data class AddBlockAfter(val type: RichBlockType) : DocumentEditIntent
+    data class CreateImageBlock(val imagePath: String) : DocumentEditIntent
+    data class DeleteBlock(val blockId: String) : DocumentEditIntent
+    data object TogglePin : DocumentEditIntent
+    data class SetColorTheme(val colorKey: String?) : DocumentEditIntent
+    data object ToggleColorPicker : DocumentEditIntent
+    data object ToggleReminderDialog : DocumentEditIntent
+    data class SetReminder(
+        val triggerAtMillis: Long,
+        val title: String,
+        val description: String
+    ) : DocumentEditIntent
+    data object ClearReminder : DocumentEditIntent
+    data object ToggleFindBar : DocumentEditIntent
+    data class UpdateFindQuery(val query: String) : DocumentEditIntent
+    data class UpdateReplaceQuery(val query: String) : DocumentEditIntent
+    data object FindNext : DocumentEditIntent
+    data object FindPrevious : DocumentEditIntent
+    data object ReplaceCurrent : DocumentEditIntent
+    data object ReplaceAll : DocumentEditIntent
+    data class AdjustFontSize(val delta: Float) : DocumentEditIntent
+    data object Undo : DocumentEditIntent
+    data object Redo : DocumentEditIntent
+    data object FlushSave : DocumentEditIntent
+    data object DeleteDocument : DocumentEditIntent
 }

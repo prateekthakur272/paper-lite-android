@@ -12,7 +12,11 @@ interface DocumentRepository {
 
     suspend fun addDocument(document: Document)
 
+    suspend fun saveDocumentWithBlocks(document: Document)
+
     suspend fun updateDocument(document: Document)
+
+    suspend fun setPinned(documentId: String, pinned: Boolean)
 
     suspend fun deleteDocument(documentId: String)
 
