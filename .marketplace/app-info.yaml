@@ -1,0 +1,53 @@
+# Paperlite — marketplace listing.
+# Read by the marketplace from the default branch of this repo.
+# Modeled on the LightSpot listing (LightSpot/.marketplace/app-info.yaml).
+
+name: Paperlite
+tagline: A minimal, local-first rich note-taking and reminders app for Android with Markdown WYSIWYG editing and offline backups.
+
+description: |
+  Paperlite is a fast, local-first Android note-taking and reminders app built
+  with Kotlin, Jetpack Compose (Material 3), Room, and Hilt. No accounts, no
+  ads, no cloud lock-in — your notes, images, and reminders stay on your device.
+
+  Write seamlessly in a hybrid block + Markdown WYSIWYG editor where raw syntax
+  never gets in the way. Format text with bold, italic, strikethrough, highlight,
+  and inline code; structure notes with headings, bullets, numbered lists,
+  interactive checklists (auto-sinking completed items), quotes, code blocks,
+  and images; or type Markdown shortcuts (# , ## , - , [] , > , ```) directly.
+  Enjoy document-level undo/redo, in-note find and replace, floating pill
+  formatting toolbar, word counts, and automatic OpenGraph URL link previews.
+
+  Stay organized with Keep-style tinted cards across 9 light/dark color themes,
+  staggered grid and list views, pinning, instant multi-field search, #tag
+  filtering, sorting, and interactive inline checkboxes right on note cards.
+
+  Schedule standalone or note-linked reminders from the dedicated Reminders tab
+  or inside any note, with custom titles and descriptions, quick presets,
+  Material 3 date/time pickers, deep-linked AlarmManager notifications, and
+  automatic rescheduling after device reboot. Export single notes to PDF,
+  Markdown (with Obsidian-compatible YAML frontmatter), HTML, or plain text;
+  back up and restore everything with .paperlite.zip archives; and import
+  existing .md or .txt notes directly.
+
+category: Productivity
+
+supported_os:
+  - android
+
+developer: Prateek Thakur
+website: https://github.com/prateekthakur272/paper-lite-android
+support_url: https://github.com/prateekthakur272/paper-lite-android/issues
+
+tags:
+  - notes
+  - markdown
+  - reminders
+  - checklists
+  - obsidian
+  - offline
+  - local-first
+  - productivity
+  - android
+  - kotlin
+  - jetpack-compose
