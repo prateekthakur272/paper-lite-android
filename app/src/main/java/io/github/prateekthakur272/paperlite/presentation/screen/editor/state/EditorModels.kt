@@ -83,6 +83,8 @@ data class DocumentEditorState(
     val fontSizeSp: Float = 15f,
     val showColorPicker: Boolean = false,
     val showReminderDialog: Boolean = false,
+    val showExportSheet: Boolean = false,
+    val exportStatusMessage: String? = null,
     val showFindBar: Boolean = false,
     val findQuery: String = "",
     val replaceQuery: String = "",

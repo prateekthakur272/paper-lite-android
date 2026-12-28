@@ -44,11 +44,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,10 +67,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
 import io.github.prateekthakur272.paperlite.R
+import io.github.prateekthakur272.paperlite.data.backup.NoteExportFormat
 import io.github.prateekthakur272.paperlite.domain.markdown.RichBlockType
 import io.github.prateekthakur272.paperlite.domain.model.NoteColorThemes
 import io.github.prateekthakur272.paperlite.presentation.composables.ConfirmationDialog
 import io.github.prateekthakur272.paperlite.presentation.screen.editor.composables.BottomToolBar
+import io.github.prateekthakur272.paperlite.presentation.screen.editor.composables.ExportNoteBottomSheet
 import io.github.prateekthakur272.paperlite.presentation.screen.editor.composables.ImageBlock
 import io.github.prateekthakur272.paperlite.presentation.screen.editor.composables.OptionMenu
 import io.github.prateekthakur272.paperlite.presentation.screen.editor.composables.ReminderBottomSheet
@@ -98,8 +103,37 @@ fun DocumentEditorScreen(
     )
 
     val listState = rememberLazyListState()
+    val snackbarHostState = remember { SnackbarHostState() }
     var showMenu by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
+
+    LaunchedEffect(state.exportStatusMessage) {
+        state.exportStatusMessage?.let { msg ->
+            snackbarHostState.showSnackbar(msg)
+            onIntent(DocumentEditIntent.ClearExportStatus)
+        }
+    }
+
+    val exportPdfLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("application/pdf")
+    ) { uri ->
+        if (uri != null) onIntent(DocumentEditIntent.ExportNote(NoteExportFormat.PDF, uri))
+    }
+    val exportMdLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/markdown")
+    ) { uri ->
+        if (uri != null) onIntent(DocumentEditIntent.ExportNote(NoteExportFormat.MARKDOWN, uri))
+    }
+    val exportHtmlLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/html")
+    ) { uri ->
+        if (uri != null) onIntent(DocumentEditIntent.ExportNote(NoteExportFormat.HTML, uri))
+    }
+    val exportTxtLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/plain")
+    ) { uri ->
+        if (uri != null) onIntent(DocumentEditIntent.ExportNote(NoteExportFormat.PLAIN_TEXT, uri))
+    }
 
     val filePicker =
         rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -136,6 +170,12 @@ fun DocumentEditorScreen(
 
     Scaffold(
         modifier = Modifier.imePadding(),
+        snackbarHost = {
+            SnackbarHost(
+                hostState = snackbarHostState,
+                modifier = Modifier.padding(bottom = 72.dp)
+            )
+        },
         topBar = {
             Column {
                 TopAppBar(
@@ -219,6 +259,7 @@ fun DocumentEditorScreen(
                                 onFind = { onIntent(DocumentEditIntent.ToggleFindBar) },
                                 onIncreaseFont = { onIntent(DocumentEditIntent.AdjustFontSize(+2f)) },
                                 onDecreaseFont = { onIntent(DocumentEditIntent.AdjustFontSize(-2f)) },
+                                onExport = { onIntent(DocumentEditIntent.ToggleExportSheet) },
                                 onShare = {
                                     val md = state.toShareMarkdown()
                                     if (md.isNotBlank()) {
@@ -581,6 +622,26 @@ fun DocumentEditorScreen(
                 .navigationBarsPadding()
         )
         }
+    }
+
+    if (state.showExportSheet) {
+        ExportNoteBottomSheet(
+            onSelectFormat = { format ->
+                onIntent(DocumentEditIntent.ToggleExportSheet)
+                val safeName = state.title.trim()
+                    .replace(Regex("[^a-zA-Z0-9\\-_ ]"), "")
+                    .replace(Regex("\\s+"), "-")
+                    .ifBlank { "note" }
+                val fileName = "$safeName.${format.extension}"
+                when (format) {
+                    NoteExportFormat.PDF -> exportPdfLauncher.launch(fileName)
+                    NoteExportFormat.MARKDOWN -> exportMdLauncher.launch(fileName)
+                    NoteExportFormat.HTML -> exportHtmlLauncher.launch(fileName)
+                    NoteExportFormat.PLAIN_TEXT -> exportTxtLauncher.launch(fileName)
+                }
+            },
+            onDismiss = { onIntent(DocumentEditIntent.ToggleExportSheet) }
+        )
     }
 
     if (state.showReminderDialog) {

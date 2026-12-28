@@ -1,10 +1,13 @@
 package io.github.prateekthakur272.paperlite.presentation.screen.editor.viewmodel
 
+import android.net.Uri
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.prateekthakur272.paperlite.data.backup.NoteExportFormat
+import io.github.prateekthakur272.paperlite.data.backup.NoteTransferManager
 import io.github.prateekthakur272.paperlite.data.network.UrlPreviewFetcher
 import io.github.prateekthakur272.paperlite.data.preferences.AppPreferences
 import io.github.prateekthakur272.paperlite.domain.markdown.NoteMarkdownCodec
@@ -39,7 +42,8 @@ class DocumentEditViewModel @Inject constructor(
     private val fileRepository: FileRepository,
     private val reminderScheduler: ReminderScheduler,
     private val urlPreviewFetcher: UrlPreviewFetcher,
-    private val appPreferences: AppPreferences
+    private val appPreferences: AppPreferences,
+    private val noteTransferManager: NoteTransferManager
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(
@@ -87,6 +91,13 @@ class DocumentEditViewModel @Inject constructor(
             }
             DocumentEditIntent.ToggleReminderDialog -> _state.update {
                 it.copy(showReminderDialog = !it.showReminderDialog)
+            }
+            DocumentEditIntent.ToggleExportSheet -> _state.update {
+                it.copy(showExportSheet = !it.showExportSheet)
+            }
+            is DocumentEditIntent.ExportNote -> exportNote(intent.format, intent.targetUri)
+            DocumentEditIntent.ClearExportStatus -> _state.update {
+                it.copy(exportStatusMessage = null)
             }
             is DocumentEditIntent.SetReminder -> setReminder(
                 intent.triggerAtMillis,
@@ -563,6 +574,15 @@ class DocumentEditViewModel @Inject constructor(
     private fun togglePin() {
         _state.update { it.copy(isPinned = !it.isPinned) }
         markDirty()
+    }
+
+    private fun exportNote(format: NoteExportFormat, targetUri: Uri) {
+        val doc = convertEditorToDomainDocument(_state.value)
+        _state.update { it.copy(showExportSheet = false, exportStatusMessage = "Exporting…") }
+        viewModelScope.launch {
+            val result = noteTransferManager.exportNote(doc, format, targetUri)
+            _state.update { it.copy(exportStatusMessage = result.message) }
+        }
     }
 
     private fun setColorTheme(colorKey: String?) {

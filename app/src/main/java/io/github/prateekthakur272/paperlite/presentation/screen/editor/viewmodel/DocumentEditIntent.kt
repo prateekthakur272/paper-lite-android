@@ -1,6 +1,8 @@
 package io.github.prateekthakur272.paperlite.presentation.screen.editor.viewmodel
 
+import android.net.Uri
 import androidx.compose.ui.text.input.TextFieldValue
+import io.github.prateekthakur272.paperlite.data.backup.NoteExportFormat
 import io.github.prateekthakur272.paperlite.domain.markdown.RichBlockType
 
 sealed interface DocumentEditIntent {
@@ -22,6 +24,9 @@ sealed interface DocumentEditIntent {
     data class SetColorTheme(val colorKey: String?) : DocumentEditIntent
     data object ToggleColorPicker : DocumentEditIntent
     data object ToggleReminderDialog : DocumentEditIntent
+    data object ToggleExportSheet : DocumentEditIntent
+    data class ExportNote(val format: NoteExportFormat, val targetUri: Uri) : DocumentEditIntent
+    data object ClearExportStatus : DocumentEditIntent
     data class SetReminder(
         val triggerAtMillis: Long,
         val title: String,

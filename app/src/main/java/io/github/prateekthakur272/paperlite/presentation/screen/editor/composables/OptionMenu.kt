@@ -14,6 +14,7 @@ fun OptionMenu(
     onFind: () -> Unit,
     onIncreaseFont: () -> Unit,
     onDecreaseFont: () -> Unit,
+    onExport: () -> Unit,
     onShare: () -> Unit,
     onDelete: () -> Unit,
 ) {
@@ -36,6 +37,13 @@ fun OptionMenu(
             text = { Text("Smaller text  A-") },
             onClick = {
                 onDecreaseFont()
+                onDismiss()
+            }
+        )
+        DropdownMenuItem(
+            text = { Text("Export note…") },
+            onClick = {
+                onExport()
                 onDismiss()
             }
         )

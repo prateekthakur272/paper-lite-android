@@ -92,12 +92,18 @@ fun AppNavHost(
         composable<AppRoute.Settings> {
             val settingsViewModel: SettingsViewModel = hiltViewModel()
             val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
+            val statusMessage by settingsViewModel.statusMessage.collectAsStateWithLifecycle()
             SettingsScreen(
                 settings = settings,
+                statusMessage = statusMessage,
+                onClearStatusMessage = settingsViewModel::clearStatusMessage,
                 onSetThemeMode = settingsViewModel::setThemeMode,
                 onSetDefaultFontSize = settingsViewModel::setDefaultFontSize,
                 onSetDefaultGridView = settingsViewModel::setDefaultGridView,
                 onSetUrlPreviewsEnabled = settingsViewModel::setUrlPreviewsEnabled,
+                onExportBackup = settingsViewModel::exportBackup,
+                onImportBackup = settingsViewModel::importBackup,
+                onImportMarkdown = settingsViewModel::importMarkdownFiles,
                 onOpenLicenses = { navHostController.navigate(AppRoute.Licenses) },
                 bottomBar = {
                     MainBottomNavBar(

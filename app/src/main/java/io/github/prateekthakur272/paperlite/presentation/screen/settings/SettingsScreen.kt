@@ -3,6 +3,8 @@ package io.github.prateekthakur272.paperlite.presentation.screen.settings
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,11 +27,15 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,19 +45,50 @@ import androidx.compose.ui.unit.dp
 import io.github.prateekthakur272.paperlite.R
 import io.github.prateekthakur272.paperlite.data.preferences.ThemeMode
 import io.github.prateekthakur272.paperlite.data.preferences.UserSettings
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     settings: UserSettings,
+    statusMessage: String? = null,
+    onClearStatusMessage: () -> Unit = {},
     onSetThemeMode: (ThemeMode) -> Unit,
     onSetDefaultFontSize: (Float) -> Unit,
     onSetDefaultGridView: (Boolean) -> Unit,
     onSetUrlPreviewsEnabled: (Boolean) -> Unit,
+    onExportBackup: (Uri) -> Unit = {},
+    onImportBackup: (Uri) -> Unit = {},
+    onImportMarkdown: (List<Uri>) -> Unit = {},
     onOpenLicenses: () -> Unit,
     bottomBar: @Composable () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+
+    LaunchedEffect(statusMessage) {
+        if (!statusMessage.isNullOrBlank()) {
+            snackbarHostState.showSnackbar(statusMessage)
+            onClearStatusMessage()
+        }
+    }
+
+    val exportBackupLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/zip")) { uri ->
+            if (uri != null) onExportBackup(uri)
+        }
+
+    val importBackupLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) onImportBackup(uri)
+        }
+
+    val importMarkdownLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+            if (uris.isNotEmpty()) onImportMarkdown(uris)
+        }
 
     Scaffold(
         topBar = {
@@ -59,6 +96,7 @@ fun SettingsScreen(
                 title = { Text("Settings", fontWeight = FontWeight.Bold) }
             )
         },
+        snackbarHost = { SnackbarHost(snackbarHostState) },
         bottomBar = bottomBar,
         containerColor = MaterialTheme.colorScheme.surface
     ) { safePadding ->
@@ -129,6 +167,40 @@ fun SettingsScreen(
                             )
                         }
                     }
+                }
+            }
+
+            item {
+                SettingsSectionHeader("Backup & Transfer")
+                Spacer(Modifier.height(6.dp))
+                SettingsGroupCard {
+                    SettingsRow(
+                        iconRes = R.drawable.create,
+                        title = "Export full backup",
+                        subtitle = "Save all notes, images & reminders (.paperlite.zip)",
+                        onClick = {
+                            val date = SimpleDateFormat("yyyyMMdd", Locale.US).format(Date())
+                            exportBackupLauncher.launch("paperlite-backup-$date.paperlite.zip")
+                        }
+                    )
+                    SettingsDivider()
+                    SettingsRow(
+                        iconRes = R.drawable.add,
+                        title = "Import Paperlite backup",
+                        subtitle = "Restore from a .paperlite.zip archive",
+                        onClick = {
+                            importBackupLauncher.launch(arrayOf("application/zip", "application/octet-stream", "*/*"))
+                        }
+                    )
+                    SettingsDivider()
+                    SettingsRow(
+                        iconRes = R.drawable.text,
+                        title = "Import Obsidian / Markdown",
+                        subtitle = "Import one or more .md or .txt files",
+                        onClick = {
+                            importMarkdownLauncher.launch(arrayOf("text/markdown", "text/plain", "*/*"))
+                        }
+                    )
                 }
             }
 
