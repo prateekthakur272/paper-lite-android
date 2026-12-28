@@ -17,7 +17,8 @@ data class DocumentsState(
     val filter: NoteFilterType = NoteFilterType.ALL,
     val sortBy: NoteSortType = NoteSortType.UPDATED,
     val selectedTag: String? = null,
-    val isGridView: Boolean = true
+    val isGridView: Boolean = true,
+    val isLoading: Boolean = true
 ) {
     val pinnedCount: Int get() = documents.count { it.isPinned }
     val reminderCount: Int get() = documents.count { it.reminderAt != null }

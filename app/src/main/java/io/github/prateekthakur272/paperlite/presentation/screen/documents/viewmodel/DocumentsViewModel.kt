@@ -31,7 +31,7 @@ class DocumentsViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             documentRepository.getDocuments().collect { docs ->
-                _state.update { it.copy(documents = docs) }
+                _state.update { it.copy(documents = docs, isLoading = false) }
             }
         }
     }

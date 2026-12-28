@@ -26,7 +26,7 @@ class RemindersViewModel @Inject constructor(
     init {
         viewModelScope.launch {
             reminderRepository.getReminders().collect { list ->
-                _state.update { it.copy(reminders = list) }
+                _state.update { it.copy(reminders = list, isLoading = false) }
             }
         }
         viewModelScope.launch {

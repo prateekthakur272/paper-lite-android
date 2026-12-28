@@ -53,6 +53,8 @@ import androidx.navigation.NavHostController
 import io.github.prateekthakur272.paperlite.R
 import io.github.prateekthakur272.paperlite.domain.model.Document
 import io.github.prateekthakur272.paperlite.domain.model.Reminder
+import io.github.prateekthakur272.paperlite.presentation.composables.SkeletonBox
+import io.github.prateekthakur272.paperlite.presentation.composables.rememberShimmerBrush
 import io.github.prateekthakur272.paperlite.presentation.navigation.AppRoute
 import io.github.prateekthakur272.paperlite.presentation.screen.editor.composables.ReminderBottomSheet
 import io.github.prateekthakur272.paperlite.presentation.screen.editor.composables.formatReminderBadge
@@ -180,7 +182,57 @@ fun RemindersScreen(
                 )
             }
 
-            if (visibleReminders.isEmpty() && filteredNoteReminders.isEmpty()) {
+            if (state.isLoading) {
+                val brush = rememberShimmerBrush()
+                LazyColumn(
+                    modifier = Modifier.fillMaxSize(),
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
+                    userScrollEnabled = false
+                ) {
+                    items(5) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                .padding(horizontal = 12.dp, vertical = 14.dp),
+                            verticalAlignment = Alignment.Top
+                        ) {
+                            SkeletonBox(
+                                modifier = Modifier.size(22.dp),
+                                shape = RoundedCornerShape(6.dp),
+                                brush = brush
+                            )
+                            Spacer(Modifier.width(12.dp))
+                            Column(
+                                modifier = Modifier.weight(1f),
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                SkeletonBox(
+                                    modifier = Modifier
+                                        .fillMaxWidth(0.62f)
+                                        .height(16.dp),
+                                    brush = brush
+                                )
+                                SkeletonBox(
+                                    modifier = Modifier
+                                        .fillMaxWidth(0.85f)
+                                        .height(12.dp),
+                                    brush = brush
+                                )
+                                SkeletonBox(
+                                    modifier = Modifier
+                                        .width(96.dp)
+                                        .height(20.dp),
+                                    shape = RoundedCornerShape(50),
+                                    brush = brush
+                                )
+                            }
+                        }
+                    }
+                }
+            } else if (visibleReminders.isEmpty() && filteredNoteReminders.isEmpty()) {
                 Column(
                     modifier = Modifier
                         .fillMaxSize()

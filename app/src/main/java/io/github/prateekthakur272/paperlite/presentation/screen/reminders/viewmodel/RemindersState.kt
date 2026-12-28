@@ -10,7 +10,8 @@ data class RemindersState(
     val documents: List<Document> = emptyList(),
     val filter: ReminderFilterType = ReminderFilterType.ALL,
     val showSheet: Boolean = false,
-    val editingReminder: Reminder? = null
+    val editingReminder: Reminder? = null,
+    val isLoading: Boolean = true
 ) {
     private val nowMs: Long get() = System.currentTimeMillis()
 

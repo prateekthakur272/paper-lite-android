@@ -53,6 +53,8 @@ import androidx.navigation.NavHostController
 import io.github.prateekthakur272.paperlite.R
 import io.github.prateekthakur272.paperlite.presentation.composables.AnimationView
 import io.github.prateekthakur272.paperlite.presentation.composables.ConfirmationDialog
+import io.github.prateekthakur272.paperlite.presentation.composables.SkeletonBox
+import io.github.prateekthakur272.paperlite.presentation.composables.rememberShimmerBrush
 import io.github.prateekthakur272.paperlite.presentation.navigation.AppRoute
 import io.github.prateekthakur272.paperlite.presentation.screen.documents.composables.DocumentGridView
 import io.github.prateekthakur272.paperlite.presentation.screen.documents.composables.NoDocumentsMessage
@@ -321,6 +323,58 @@ fun DocumentsScreen(
 
             // Content area
             when {
+                documentsState.isLoading -> {
+                    val brush = rememberShimmerBrush()
+                    LazyVerticalStaggeredGrid(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(16.dp),
+                        columns = StaggeredGridCells.Adaptive(160.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalItemSpacing = 12.dp,
+                        userScrollEnabled = false
+                    ) {
+                        val heights = listOf(180.dp, 140.dp, 160.dp, 200.dp, 150.dp, 175.dp)
+                        items(heights.size) { index ->
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                                    .padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                SkeletonBox(
+                                    modifier = Modifier
+                                        .fillMaxWidth(0.7f)
+                                        .height(18.dp),
+                                    brush = brush
+                                )
+                                SkeletonBox(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height((heights[index].value - 90).coerceAtLeast(44f).dp),
+                                    brush = brush
+                                )
+                                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    SkeletonBox(
+                                        modifier = Modifier
+                                            .width(52.dp)
+                                            .height(18.dp),
+                                        shape = RoundedCornerShape(50),
+                                        brush = brush
+                                    )
+                                    SkeletonBox(
+                                        modifier = Modifier
+                                            .width(44.dp)
+                                            .height(18.dp),
+                                        shape = RoundedCornerShape(50),
+                                        brush = brush
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
                 allDocuments.isEmpty() -> {
                     NoDocumentsMessage(Modifier.fillMaxSize())
                 }
