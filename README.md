@@ -1,54 +1,24 @@
 # Paperlite
 
-Paperlite is a **minimal document and note-taking app** built for simplicity, speed, and focus.  
-It allows you to create and organize notes using flexible content blocks — all stored locally with full offline support.
+Paperlite is a **minimal, local-first rich note-taking & reminders app** for Android, built with Kotlin, Jetpack Compose (Material 3), Room, and Hilt.
 
-<img width="200" height="600" alt="image" src="https://github.com/user-attachments/assets/47875052-7945-4c51-8638-3f0617596817" />
-<img width="200" height="600" alt="image" src="https://github.com/user-attachments/assets/25261bec-917a-4f92-b11e-03a6cc802c5a" />
-<img width="200" height="600" alt="image" src="https://github.com/user-attachments/assets/b4d25372-7d0b-4153-bfeb-70e168557373" />
+## Highlights
+- **Hybrid Block + Markdown WYSIWYG Editor**: Rich headings, lists, checklists, quotes, code blocks, images, and inline formatting (`Bold`, `Italic`, `Strike`, `Highlight`, `Code`) without ever showing raw Markdown syntax.
+- **Standalone & Note-Linked Reminders**: Dedicated Reminders tab, custom title/description, quick presets, Material 3 date/time pickers, `AlarmManager` notifications with deep-linking, and reboot rescheduling.
+- **Automatic URL Previews**: OpenGraph link preview cards fetched in the background with in-memory caching.
+- **Keep-Style Organization**: Grid/list toggle, 9 light/dark note color themes, pinning, live search, filters, sorting, `#tags`, and interactive inline checklists on cards.
+- **Centralized Theming & Settings**: Persisted `System`/`Light`/`Dark` theme, default layout, default font size, link preview toggle, and Open Source Licenses screen.
 
+## Documentation
+- [Getting Started](docs/getting-started.md) — Prerequisites, setup, and build commands
+- [Features](docs/features.md) — Full overview of notes, editor, reminders, and settings
+- [Architecture](docs/architecture.md) — Layer structure, Room v6 schema, and editor engine
+- [Releasing & Signing](docs/releasing.md) — Local `key.properties` signing and GitHub Actions releases
+- [Contributing](docs/contributing.md) — Development workflow and conventions
 
-## ✨ Features
-- 🧱 Block-based note editing
-- 🕒 Real-time reactive updates using Kotlin Flow
-- 💾 Local data storage with Room Database
-- 🔄 Automatic syncing of content within documents
-- 🧹 Clean, distraction-free UI built with Jetpack Compose
-
-## 🧩 Tech Stack
-- **Kotlin** — Core language
-- **Jetpack Compose** — UI layer
-- **Room** — Local persistence
-- **Hilt** — Dependency Injection
-- **Coroutines & Flow** — Reactive data handling
-
-## 🚀 Architecture
-Paperlite follows **Clean Architecture** principles:
-- **Domain Layer** — Business logic and models
-- **Data Layer** — Room entities, DAOs, and repository implementations
-- **UI Layer** — Compose screens and state management
-
-## 🗂️ Repository Structure
-```
-paperlite/
- ├── data/
- │   ├── room/
- │   │   ├── dao/
- │   │   ├── entity/
- │   │   └── mappers/
- │   └── repository/
- ├── domain/
- │   ├── model/
- │   ├── repository/
- │   └── usecase/
- └── ui/
-     ├── screens/
-     └── components/
-```
-
-## 🧠 Philosophy
-Paperlite focuses on **minimalism** and **performance**.  
-No unnecessary syncs, no cloud dependency — just fast, lightweight note-taking designed to help you think better.
+## Tech Stack
+- **Kotlin** · **Jetpack Compose (Material 3)** · **Room** · **Hilt** · **Coroutines & Flow** · **Coil** · **Lottie** · **Timber**
+- **Package ID**: `io.github.prateekthakur272.paperlite`
 
 ---
 
