@@ -3,6 +3,7 @@ package dev.prateekthakur.paperlite.presentation.screen.documents.viewmodel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dev.prateekthakur.paperlite.data.preferences.AppPreferences
 import dev.prateekthakur.paperlite.domain.markdown.NoteMarkdownCodec
 import dev.prateekthakur.paperlite.domain.model.ContentBlockType
 import dev.prateekthakur.paperlite.domain.reminder.ReminderScheduler
@@ -19,9 +20,12 @@ import javax.inject.Inject
 class DocumentsViewModel @Inject constructor(
     private val documentRepository: DocumentRepository,
     private val fileRepository: FileRepository,
-    private val reminderScheduler: ReminderScheduler
+    private val reminderScheduler: ReminderScheduler,
+    appPreferences: AppPreferences
 ) : ViewModel() {
-    private val _state = MutableStateFlow(DocumentsState())
+    private val _state = MutableStateFlow(
+        DocumentsState(isGridView = appPreferences.settings.value.defaultGridView)
+    )
     val state = _state.asStateFlow()
 
     init {

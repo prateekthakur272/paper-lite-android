@@ -20,10 +20,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -34,10 +36,18 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import dev.prateekthakur.paperlite.R
+import dev.prateekthakur.paperlite.data.preferences.ThemeMode
+import dev.prateekthakur.paperlite.data.preferences.UserSettings
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
+    settings: UserSettings,
+    onSetThemeMode: (ThemeMode) -> Unit,
+    onSetDefaultFontSize: (Float) -> Unit,
+    onSetDefaultGridView: (Boolean) -> Unit,
+    onSetUrlPreviewsEnabled: (Boolean) -> Unit,
+    onOpenLicenses: () -> Unit,
     bottomBar: @Composable () -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -52,16 +62,146 @@ fun SettingsScreen(
                 .weight(1f)
                 .fillMaxWidth(),
             contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             item {
-                SettingsSectionHeader("Preferences")
+                SettingsSectionHeader("Appearance")
+                Spacer(Modifier.height(6.dp))
+                SettingsGroupCard {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Theme",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            ThemeMode.entries.forEach { mode ->
+                                FilterChip(
+                                    selected = settings.themeMode == mode,
+                                    onClick = { onSetThemeMode(mode) },
+                                    label = { Text(mode.label) }
+                                )
+                            }
+                        }
+                    }
+                    SettingsDivider()
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Default notes layout",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            FilterChip(
+                                selected = settings.defaultGridView,
+                                onClick = { onSetDefaultGridView(true) },
+                                leadingIcon = {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_view_grid),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                label = { Text("Grid") }
+                            )
+                            FilterChip(
+                                selected = !settings.defaultGridView,
+                                onClick = { onSetDefaultGridView(false) },
+                                leadingIcon = {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_view_list),
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                label = { Text("List") }
+                            )
+                        }
+                    }
+                }
+            }
+
+            item {
+                SettingsSectionHeader("Editor")
+                Spacer(Modifier.height(6.dp))
+                SettingsGroupCard {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = "Default font size",
+                            style = MaterialTheme.typography.titleSmall,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val options = listOf(13f to "Small", 15f to "Medium", 18f to "Large")
+                            options.forEach { (size, label) ->
+                                FilterChip(
+                                    selected = settings.defaultFontSizeSp == size,
+                                    onClick = { onSetDefaultFontSize(size) },
+                                    label = { Text(label) }
+                                )
+                            }
+                        }
+                    }
+                    SettingsDivider()
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSetUrlPreviewsEnabled(!settings.urlPreviewsEnabled) }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_link),
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp)
+                        )
+                        Spacer(Modifier.width(14.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Automatic link previews",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                            Text(
+                                text = "Fetch title, description & image for URLs in notes",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Switch(
+                            checked = settings.urlPreviewsEnabled,
+                            onCheckedChange = onSetUrlPreviewsEnabled
+                        )
+                    }
+                    SettingsDivider()
+                    SettingsRow(
+                        iconRes = R.drawable.text,
+                        title = "Markdown typing shortcuts",
+                        subtitle = "Start a line with # , ## , - , 1. , [] , > , or ```",
+                        onClick = {}
+                    )
+                }
+            }
+
+            item {
+                SettingsSectionHeader("Reminders & Permissions")
                 Spacer(Modifier.height(6.dp))
                 SettingsGroupCard {
                     SettingsRow(
                         iconRes = R.drawable.reminder,
                         title = "Reminder notifications",
-                        subtitle = "Manage notification permission in system settings",
+                        subtitle = "Manage alert sound, priority & permission",
                         onClick = {
                             val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).apply {
                                 putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
@@ -69,37 +209,11 @@ fun SettingsScreen(
                             context.startActivity(intent)
                         }
                     )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                    )
-                    SettingsRow(
-                        iconRes = R.drawable.text,
-                        title = "Editor formatting",
-                        subtitle = "Markdown shortcuts (# , - , [] , > ) enabled",
-                        onClick = {}
-                    )
-                }
-            }
-
-            item {
-                SettingsSectionHeader("Storage & Privacy")
-                Spacer(Modifier.height(6.dp))
-                SettingsGroupCard {
-                    SettingsRow(
-                        iconRes = R.drawable.ic_schedule,
-                        title = "Offline-first storage",
-                        subtitle = "All notes, images & reminders stay on your device",
-                        onClick = {}
-                    )
-                    HorizontalDivider(
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
-                    )
+                    SettingsDivider()
                     SettingsRow(
                         iconRes = R.drawable.ic_settings,
                         title = "App permissions",
-                        subtitle = "Open Android app settings",
+                        subtitle = "Open Android app details settings",
                         onClick = {
                             val intent = Intent(
                                 Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
@@ -118,8 +232,15 @@ fun SettingsScreen(
                     SettingsRow(
                         iconRes = R.drawable.ic_star_outline,
                         title = "Paperlite",
-                        subtitle = "Version 1.0 · Minimal rich notes & reminders",
+                        subtitle = "Version 1.0 · Local-first rich notes & reminders",
                         onClick = {}
+                    )
+                    SettingsDivider()
+                    SettingsRow(
+                        iconRes = R.drawable.ic_schedule,
+                        title = "Open source licenses",
+                        subtitle = "View third-party libraries & licenses",
+                        onClick = onOpenLicenses
                     )
                 }
             }
@@ -127,6 +248,14 @@ fun SettingsScreen(
 
         bottomBar()
     }
+}
+
+@Composable
+private fun SettingsDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+    )
 }
 
 @Composable

@@ -27,7 +27,9 @@ import dev.prateekthakur.paperlite.presentation.screen.editor.viewmodel.Document
 import dev.prateekthakur.paperlite.presentation.screen.editor.viewmodel.DocumentEditViewModel
 import dev.prateekthakur.paperlite.presentation.screen.reminders.RemindersScreen
 import dev.prateekthakur.paperlite.presentation.screen.reminders.viewmodel.RemindersViewModel
+import dev.prateekthakur.paperlite.presentation.screen.settings.LicensesScreen
 import dev.prateekthakur.paperlite.presentation.screen.settings.SettingsScreen
+import dev.prateekthakur.paperlite.presentation.screen.settings.viewmodel.SettingsViewModel
 
 @Composable
 fun AppNavHost(
@@ -78,12 +80,30 @@ fun AppNavHost(
         }
 
         composable<AppRoute.Settings> {
+            val settingsViewModel: SettingsViewModel = hiltViewModel()
+            val settings by settingsViewModel.settings.collectAsStateWithLifecycle()
             SettingsScreen(
+                settings = settings,
+                onSetThemeMode = settingsViewModel::setThemeMode,
+                onSetDefaultFontSize = settingsViewModel::setDefaultFontSize,
+                onSetDefaultGridView = settingsViewModel::setDefaultGridView,
+                onSetUrlPreviewsEnabled = settingsViewModel::setUrlPreviewsEnabled,
+                onOpenLicenses = { navHostController.navigate(AppRoute.Licenses) },
                 bottomBar = {
                     MainBottomNavBar(
                         current = AppRoute.Settings,
                         navHostController = navHostController
                     )
+                }
+            )
+        }
+
+        composable<AppRoute.Licenses> {
+            LicensesScreen(
+                onBack = {
+                    if (navHostController.previousBackStackEntry != null) {
+                        navHostController.popBackStack()
+                    }
                 }
             )
         }

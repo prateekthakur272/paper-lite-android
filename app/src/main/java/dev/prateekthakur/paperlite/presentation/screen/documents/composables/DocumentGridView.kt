@@ -6,7 +6,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.isSystemInDarkTheme
+import dev.prateekthakur.paperlite.presentation.theme.LocalIsDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -61,7 +61,7 @@ fun DocumentGridView(
     onToggleTodo: (Int) -> Unit = {},
     selected: Boolean = false,
 ) {
-    val isDark = isSystemInDarkTheme()
+    val isDark = LocalIsDarkTheme.current
     val noteTheme = NoteColorThemes.byKey(document.colorKey)
     val accent = noteTheme?.accent ?: MaterialTheme.colorScheme.primary
     val bgColor by animateColorAsState(

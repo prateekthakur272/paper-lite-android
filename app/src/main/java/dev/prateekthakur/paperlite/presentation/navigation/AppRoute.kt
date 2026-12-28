@@ -11,5 +11,7 @@ sealed class AppRoute {
     @Serializable
     data object Settings : AppRoute()
     @Serializable
+    data object Licenses : AppRoute()
+    @Serializable
     data class Document(val id: String? = null) : AppRoute()
 }

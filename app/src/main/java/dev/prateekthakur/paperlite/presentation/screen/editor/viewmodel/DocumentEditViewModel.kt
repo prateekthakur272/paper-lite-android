@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dev.prateekthakur.paperlite.data.network.UrlPreviewFetcher
+import dev.prateekthakur.paperlite.data.preferences.AppPreferences
 import dev.prateekthakur.paperlite.domain.markdown.NoteMarkdownCodec
 import dev.prateekthakur.paperlite.domain.markdown.ParsedBlock
 import dev.prateekthakur.paperlite.domain.markdown.RichBlockType
@@ -37,10 +38,13 @@ class DocumentEditViewModel @Inject constructor(
     private val documentRepository: DocumentRepository,
     private val fileRepository: FileRepository,
     private val reminderScheduler: ReminderScheduler,
-    private val urlPreviewFetcher: UrlPreviewFetcher
+    private val urlPreviewFetcher: UrlPreviewFetcher,
+    private val appPreferences: AppPreferences
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(DocumentEditorState())
+    private val _state = MutableStateFlow(
+        DocumentEditorState(fontSizeSp = appPreferences.settings.value.defaultFontSizeSp)
+    )
     val state = _state.asStateFlow()
 
     private var loadedId: String? = null
@@ -124,6 +128,7 @@ class DocumentEditViewModel @Inject constructor(
                 createdAt = doc.createdAt,
                 updatedAt = doc.updatedAt,
                 focusedBlockId = editorBlocks.firstOrNull { it is EditorBlock.Text }?.id,
+                fontSizeSp = appPreferences.settings.value.defaultFontSizeSp,
                 isExistingDocument = true
             )
             _state.value = newState
@@ -771,6 +776,7 @@ class DocumentEditViewModel @Inject constructor(
     private val inFlightUrls = mutableSetOf<String>()
 
     private fun refreshUrlPreviews(urls: List<String>) {
+        if (!appPreferences.settings.value.urlPreviewsEnabled) return
         val currentMap = _state.value.urlPreviews
         // Prune previews for URLs removed from the note
         val urlSet = urls.toSet()

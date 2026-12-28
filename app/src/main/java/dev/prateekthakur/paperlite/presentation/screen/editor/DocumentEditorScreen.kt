@@ -16,7 +16,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.isSystemInDarkTheme
+import dev.prateekthakur.paperlite.presentation.theme.LocalIsDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -89,7 +89,7 @@ fun DocumentEditorScreen(
     navHostController: NavHostController
 ) {
     val context = LocalContext.current
-    val isDark = isSystemInDarkTheme()
+    val isDark = LocalIsDarkTheme.current
     val noteTheme = NoteColorThemes.byKey(state.colorKey)
     val accent = noteTheme?.accent ?: MaterialTheme.colorScheme.primary
     val canvasBg by animateColorAsState(
